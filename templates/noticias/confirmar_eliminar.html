@@ -1,0 +1,21 @@
+{% extends 'noticias/base.html' %}
+{% block titulo %}Eliminar Noticia{% endblock %}
+
+{% block contenido %}
+<div class="contenedor" style="max-width:500px;">
+    <div class="tarjeta">
+        <h2 style="margin-bottom:1rem;">🗑️ Eliminar Noticia</h2>
+        <p>¿Estás seguro que querés eliminar la noticia:</p>
+        <p style="margin:1rem 0; font-weight:bold; color:#e94560;">
+            "{{ noticia.titulo }}"
+        </p>
+        <p style="color:#999; font-size:0.9rem;">Esta acción no se puede deshacer.</p>
+
+        <form method="post" style="margin-top:1.5rem; display:flex; gap:1rem;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+            <a href="{% url 'detalle_noticia' noticia.pk %}" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

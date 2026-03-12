@@ -1,0 +1,26 @@
+{% extends 'noticias/base.html' %}
+{% block titulo %}Iniciar Sesión{% endblock %}
+
+{% block contenido %}
+<div class="contenedor" style="max-width:440px;">
+    <div class="tarjeta">
+        <h2 style="margin-bottom:1.2rem;">Iniciar Sesión</h2>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-grupo">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <p class="error-campo">{{ field.errors|join:", " }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary" style="width:100%;">Entrar</button>
+        </form>
+        <p style="margin-top:1rem; font-size:0.9rem; text-align:center;">
+            ¿No tenés cuenta? <a href="{% url 'registro' %}">Registrate aquí</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

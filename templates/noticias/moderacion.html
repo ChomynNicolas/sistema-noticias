@@ -1,0 +1,46 @@
+{% extends 'noticias/base.html' %}
+{% block titulo %}Moderación de Comentarios{% endblock %}
+
+{% block contenido %}
+<div class="contenedor">
+    <h2 style="margin-bottom:1.2rem;">🛡️ Moderación de Comentarios</h2>
+
+    {% if pendientes %}
+    <p style="color:#666; margin-bottom:1rem;">
+        Hay <strong>{{ pendientes.count }}</strong> comentario(s) pendiente(s) de revisión.
+    </p>
+
+    {% for comentario in pendientes %}
+    <div class="tarjeta">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+                <p>
+                    <strong>{{ comentario.autor.username }}</strong>
+                    <span style="color:#999; font-size:0.85rem;">
+                        — {{ comentario.creado_en|date:"d/m/Y H:i" }}
+                    </span>
+                </p>
+                <p style="color:#888; font-size:0.85rem; margin-bottom:0.5rem;">
+                    En: <a href="{% url 'detalle_noticia' comentario.noticia.pk %}">
+                        {{ comentario.noticia.titulo }}
+                    </a>
+                </p>
+                <p style="margin-top:0.5rem;">{{ comentario.contenido }}</p>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-shrink:0; margin-left:1rem;">
+                <a href="{% url 'aprobar_comentario' comentario.pk %}" class="btn btn-success">✅ Aprobar</a>
+                <a href="{% url 'rechazar_comentario' comentario.pk %}" class="btn btn-danger">❌ Rechazar</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% else %}
+    <div class="tarjeta">
+        <p style="color:#999;">✨ No hay comentarios pendientes de moderación.</p>
+    </div>
+    {% endif %}
+
+    <a href="{% url 'lista_noticias' %}" class="btn btn-secondary" style="margin-top:1rem;">← Volver</a>
+</div>
+{% endblock %}

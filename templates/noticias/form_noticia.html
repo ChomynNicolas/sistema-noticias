@@ -1,0 +1,45 @@
+{% extends 'noticias/base.html' %}
+{% block titulo %}{{ titulo }}{% endblock %}
+
+{% block contenido %}
+<div class="contenedor" style="max-width:700px;">
+    <div class="tarjeta">
+        <h2 style="margin-bottom:1.2rem;">{{ titulo }}</h2>
+
+        <!-- enctype es OBLIGATORIO para subir archivos -->
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-grupo">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                    <p style="font-size:0.8rem; color:#999; margin-top:0.2rem;">
+                        {{ field.help_text }}
+                    </p>
+                {% endif %}
+                {% if field.errors %}
+                    <p class="error-campo">{{ field.errors|join:", " }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <!-- Vista previa de imagen actual al editar -->
+            {% if noticia.imagen %}
+            <div class="form-grupo">
+                <label>Imagen actual:</label>
+                {% load static %}
+                <img src="{% static noticia.imagen %}"
+                     alt="Imagen actual"
+                     style="max-width:100%; max-height:200px; border-radius:6px; margin-top:0.4rem;">
+            </div>
+            {% endif %}
+
+            <div style="display:flex; gap:1rem; margin-top:1rem;">
+                <button type="submit" class="btn btn-primary">💾 Guardar</button>
+                <a href="{% url 'lista_noticias' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

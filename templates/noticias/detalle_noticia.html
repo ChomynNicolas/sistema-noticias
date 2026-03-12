@@ -1,0 +1,87 @@
+{% extends 'noticias/base.html' %}
+
+{% block titulo %}{{ noticia.titulo }}{% endblock %}
+
+{% block contenido %}
+<div class="contenedor">
+
+    <!-- Noticia -->
+    <div class="tarjeta">
+        <span class="grupo-badge">{{ noticia.grupo.nombre }}</span>
+        <h1 style="margin-top:0.6rem; margin-bottom:0.4rem;">{{ noticia.titulo }}</h1>
+        {% if noticia.imagen %}
+{% load static %}
+<img src="{% static noticia.imagen %}"
+     alt="{{ noticia.titulo }}"
+     style="width:100%; max-height:400px; object-fit:cover; border-radius:8px; margin: 1rem 0;">
+{% endif %}
+        <p class="meta">
+            📅 {{ noticia.fecha_publicacion|date:"d/m/Y H:i" }}
+            {% if noticia.autor %} &nbsp;✍️ {{ noticia.autor.get_full_name|default:noticia.autor.username }}{% endif %}
+        </p>
+
+        <!-- Botones de edición -->
+        {% if user.is_authenticated %}
+            {% if user.es_administrador or noticia.autor == user %}
+            <div style="margin-bottom:1rem;">
+                <a href="{% url 'editar_noticia' noticia.pk %}" class="btn btn-secondary">✏️ Editar</a>
+                <a href="{% url 'eliminar_noticia' noticia.pk %}" class="btn btn-danger">🗑️ Eliminar</a>
+            </div>
+            {% endif %}
+        {% endif %}
+
+        <hr style="margin: 1rem 0; border-color:#eee;">
+        <div class="cuerpo-noticia">
+            {{ noticia.cuerpo_html|safe }}
+        </div>
+    </div>
+
+    <!-- Comentarios aprobados -->
+    <div class="tarjeta">
+        <h3 style="margin-bottom:1rem;">💬 Comentarios ({{ comentarios.count }})</h3>
+
+        {% for comentario in comentarios %}
+        <div class="comentario">
+            <span class="autor">{{ comentario.autor.username }}</span>
+            <span class="fecha"> — {{ comentario.creado_en|date:"d/m/Y H:i" }}</span>
+            <p style="margin-top:0.4rem;">{{ comentario.contenido }}</p>
+        </div>
+        {% empty %}
+            <p style="color:#999;">No hay comentarios aún. ¡Sé el primero!</p>
+        {% endfor %}
+    </div>
+
+    <!-- Formulario de comentario -->
+    {% if user.is_authenticated and user.es_lector %}
+    <div class="tarjeta">
+        <h3 style="margin-bottom:1rem;">✍️ Dejar un comentario</h3>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-grupo">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <p class="error-campo">{{ field.errors|join:", " }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary">Enviar comentario</button>
+        </form>
+        <p style="font-size:0.82rem; color:#999; margin-top:0.6rem;">
+            Tu comentario será visible luego de ser aprobado.
+        </p>
+    </div>
+    {% elif not user.is_authenticated %}
+    <div class="tarjeta">
+        <p>
+            <a href="{% url 'login' %}" class="btn btn-primary">Inicia sesión</a>
+            para dejar un comentario.
+        </p>
+    </div>
+    {% endif %}
+
+    <a href="{% url 'lista_noticias' %}" class="btn btn-secondary">← Volver</a>
+
+</div>
+{% endblock %}

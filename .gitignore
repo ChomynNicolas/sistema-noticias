@@ -1,0 +1,20 @@
+# Entorno virtual
+venv/
+
+# Base de datos local
+*.sqlite3
+
+# Archivos de Python compilados
+__pycache__/
+*.pyc
+*.pyo
+
+# Archivos de media subidos
+media/
+
+# Variables de entorno
+.env
+
+# Configuraciones de editores
+.vscode/
+.idea/

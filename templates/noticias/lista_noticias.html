@@ -1,0 +1,71 @@
+{% extends 'noticias/base.html' %}
+
+{% block titulo %}Inicio — Sistema de Noticias{% endblock %}
+
+{% block contenido %}
+<div class="layout">
+
+    <!-- Noticias -->
+    <div class="principal">
+        <h1 style="margin-bottom:1.2rem;">
+            {% if grupo_activo %}
+                Noticias: {{ grupo_activo.nombre }}
+            {% else %}
+                Últimas Noticias
+            {% endif %}
+        </h1>
+
+        {% for noticia in noticias %}
+<div class="tarjeta">
+    {% if noticia.imagen %}
+    {% load static %}
+    <img src="{% static noticia.imagen %}"
+         alt="{{ noticia.titulo }}"
+         style="width:100%; max-height:200px; object-fit:cover; border-radius:6px; margin-bottom:0.8rem;">
+    {% endif %}
+
+    <span class="grupo-badge">{{ noticia.grupo.nombre }}</span>
+    <h2 style="margin-top:0.5rem;">
+        <a href="{% url 'detalle_noticia' noticia.pk %}">{{ noticia.titulo }}</a>
+    </h2>
+    <p class="meta">
+        📅 {{ noticia.fecha_publicacion|date:"d/m/Y H:i" }}
+        {% if noticia.autor %} &nbsp;✍️ {{ noticia.autor.get_full_name|default:noticia.autor.username }}{% endif %}
+    </p>
+    <a href="{% url 'detalle_noticia' noticia.pk %}" class="btn btn-primary">Leer más →</a>
+</div>
+{% empty %}
+    <div class="tarjeta">
+        <p>No hay noticias publicadas aún.</p>
+    </div>
+{% endfor %}
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="tarjeta">
+            <h3>📂 Grupos</h3>
+            <ul>
+                <li><a href="{% url 'lista_noticias' %}">Todos</a></li>
+                {% for grupo in grupos %}
+                <li>
+                    <a href="{% url 'noticias_por_grupo' grupo.pk %}">{{ grupo.nombre }}</a>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        {% if user.is_authenticated %}
+        <div class="tarjeta">
+            <h3>👤 Mi cuenta</h3>
+            <p style="font-size:0.85rem; color:#666;">
+                Sesión iniciada como<br>
+                <strong>{{ user.username }}</strong><br>
+                <em>{{ user.get_rol_display }}</em>
+            </p>
+        </div>
+        {% endif %}
+    </aside>
+
+</div>
+{% endblock %}
